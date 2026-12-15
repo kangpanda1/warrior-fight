@@ -614,7 +614,7 @@ function hud() {
   coinShow += (S.coins - coinShow) * 0.2;
   if (Math.abs(S.coins - coinShow) < 1) coinShow = S.coins;
   coinsEl.textContent = fmt(coinShow);
-  waveEl.textContent = 'Wave ' + S.wave + (S.wave % 5 === 0 ? ' (BOSS)' : '');
+  waveEl.textContent = 'Wave ' + S.wave;
   comboEl.textContent = S.combo > 0 ? 'combo parry ' + S.combo + ' (coins +' + Math.round(5 * Math.min(S.combo, 20)) + '%)' : '';
   hpFill.style.width = Math.max(0, 100 * S.hp / maxHp()) + '%';
   hpText.textContent = Math.ceil(Math.max(0, S.hp)) + '/' + maxHp();
