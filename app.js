@@ -282,6 +282,11 @@ var mountains = [], clouds = [];
   for (var i = 0; i < 7; i++) mountains.push({ x: i * 0.16 - 0.05 + Math.random() * 0.06, h: 0.10 + Math.random() * 0.09, w: 0.14 + Math.random() * 0.08, far: i % 2 === 0 });
   for (var j = 0; j < 4; j++) clouds.push({ x: 0.05 + Math.random() * 0.85, y: 0.05 + Math.random() * 0.28, s: 20 + Math.random() * 26 });
 })();
+var SPRITES = {};
+(function () {
+  var defs = { hero: 'img/hero.png', monster: 'img/monster.png', orc: 'img/orc.png', shaman: 'img/shaman.png', golem: 'img/golem.png' };
+  for (var k in defs) { var im = new Image(); im.src = defs[k]; SPRITES[k] = im; }
+})();
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
@@ -292,6 +297,25 @@ function drawWarrior(x, y, s, flip, cols, pose) {
   function sh() { cx.strokeStyle = OUT; cx.lineWidth = 3; cx.stroke(); }
   cx.lineJoin = 'round'; cx.lineCap = 'round';
   cx.fillStyle = 'rgba(25,17,9,.30)'; cx.beginPath(); cx.ellipse(2, 2, 34, 7, 0, 0, Math.PI * 2); cx.fill();
+  var _spr = null;
+  if (cols.monster) { var _m = { 'green orc': 'orc', 'purple shaman': 'shaman', 'stone guardian': 'golem' }; _spr = SPRITES[_m[cols.etype || 'monster'] || 'monster']; }
+  else _spr = SPRITES.hero;
+  if (_spr && _spr.complete && _spr.naturalWidth > 0) {
+    var _h = 112, _w = _spr.naturalWidth / _spr.naturalHeight * _h;
+    cx.save();
+    if (cols.monster) cx.scale(-1, 1);
+    var _lean = cols.monster ? raise * 0.13 : sw * 0.16;
+    cx.rotate(_lean);
+    var _sq = 1 + Math.sin(performance.now() / 320 + (cols.monster ? 2 : 0)) * 0.014;
+    cx.scale(1, _sq);
+    if (hurt > 0) { try { cx.filter = 'brightness(2.6) saturate(.45)'; } catch (e) {} }
+    cx.drawImage(_spr, -_w / 2, -_h, _w, _h);
+    try { cx.filter = 'none'; } catch (e) {}
+    cx.restore();
+    cx.restore();
+    return;
+  }
+
   if (cols.monster) {
     /* ---------- hulking monster, bukan stickman ---------- */
     var t = cols.etype || 'monster';
