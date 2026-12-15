@@ -291,8 +291,8 @@ var SPRITES = {};
 })();
 var MANIFEST = { k_idle:{n:6,w:96,h:88}, k_walk:{n:6,w:89,h:91}, k_run:{n:6,w:96,h:92}, k_attack:{n:6,w:96,h:90}, k_hurt:{n:5,w:96,h:85}, k_die:{n:5,w:110,h:88}, m_goblin:{n:5,w:101,h:89}, m_orc:{n:5,w:134,h:109}, m_slime:{n:5,w:88,h:62}, m_skeleton:{n:5,w:133,h:102}, m_demon:{n:5,w:130,h:112} };
 var ANIM = {};
-(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=8'; ANIM[k] = a; } })();
-var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=8';
+(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=9'; ANIM[k] = a; } })();
+var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=9';
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
