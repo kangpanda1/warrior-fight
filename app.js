@@ -285,25 +285,114 @@ var mountains = [], clouds = [];
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
-  /* kaki */
-  cx.fillStyle = cols.dark;
-  cx.fillRect(-14, -30, 10, 30); cx.fillRect(4, -30, 10, 30);
-  /* torso */
-  cx.fillStyle = hurt > 0 ? '#ffffff' : cols.body;
-  cx.fillRect(-16, -62, 32, 34);
-  cx.fillStyle = cols.accent; cx.fillRect(-16, -50, 32, 6);
-  /* kepala */
-  cx.fillStyle = hurt > 0 ? '#ffffff' : cols.skin;
-  cx.beginPath(); cx.arc(0, -74, 11, 0, Math.PI * 2); cx.fill();
-  cx.fillStyle = cols.helm; cx.fillRect(-12, -88, 24, 10);
-  if (cols.horns) { cx.fillStyle = cols.horns; cx.beginPath(); cx.moveTo(-12, -84); cx.lineTo(-20, -97); cx.lineTo(-5, -86); cx.closePath(); cx.fill(); cx.beginPath(); cx.moveTo(12, -84); cx.lineTo(20, -97); cx.lineTo(5, -86); cx.closePath(); cx.fill(); }
-  cx.fillStyle = '#0e1a17'; cx.fillRect(flip ? 4 : -9, -76, 5, 3);
-  /* pedang: bahu (0,-58), sudut dari swing/raise */
-  var ang = -0.6 - sw * 1.8 - raise * 1.6;
-  cx.save(); cx.translate(10, -58); cx.rotate(ang);
-  cx.fillStyle = cols.accent; cx.fillRect(0, -3, 44, 6);
-  cx.fillStyle = '#5b4a2f'; cx.fillRect(-8, -4, 10, 8);
-  cx.restore();
+  var main = hurt > 0 ? '#ffffff' : cols.body;
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  if (cols.monster) {
+    /* ===== monster: badan gemuk organik, bukan stickman ===== */
+    if (cols.cape) { /* tidak ada */ }
+    cx.strokeStyle = cols.dark; cx.lineWidth = 10;
+    cx.beginPath(); cx.moveTo(-10, -30); cx.lineTo(-12, -10); cx.stroke();
+    cx.beginPath(); cx.moveTo(8, -30); cx.lineTo(10, -10); cx.stroke();
+    cx.fillStyle = cols.dark;
+    cx.beginPath(); cx.ellipse(-8, -4, 9, 5, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(14, -4, 9, 5, 0, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = main;
+    cx.beginPath(); cx.ellipse(2, -44, 21, 19, 0, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = cols.skin;
+    cx.beginPath(); cx.ellipse(6, -40, 11, 9, 0, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = main;
+    cx.beginPath(); cx.ellipse(-2, -62, 17, 13, -0.2, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = main; cx.lineWidth = 10;
+    cx.beginPath(); cx.moveTo(10, -60); cx.quadraticCurveTo(26, -52, 22, -34); cx.stroke();
+    cx.beginPath(); cx.moveTo(-8, -60); cx.quadraticCurveTo(-20, -52, -16, -36); cx.stroke();
+    cx.fillStyle = '#f2ead6';
+    for (var ci = 0; ci < 3; ci++) {
+      cx.beginPath(); cx.moveTo(18 + ci * 3, -32); cx.lineTo(20 + ci * 3, -24 - Math.abs(ci - 1) * 2); cx.lineTo(23 + ci * 3, -32); cx.closePath(); cx.fill();
+    }
+    cx.fillStyle = main;
+    cx.beginPath(); cx.arc(8, -76, 13, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = cols.skin;
+    cx.beginPath(); cx.ellipse(13, -69, 8, 5, 0.2, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#ffffff';
+    for (var ti = 0; ti < 3; ti++) { cx.beginPath(); cx.moveTo(7 + ti * 4, -66); cx.lineTo(9 + ti * 4, -61); cx.lineTo(11 + ti * 4, -66); cx.closePath(); cx.fill(); }
+    cx.fillStyle = '#ffdf6b'; cx.beginPath(); cx.arc(14, -79, 3.4, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#c0392b'; cx.beginPath(); cx.arc(14.6, -79, 1.4, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = cols.dark; cx.lineWidth = 3;
+    cx.beginPath(); cx.moveTo(8, -85); cx.lineTo(18, -82); cx.stroke();
+    if (cols.horns) {
+      cx.fillStyle = cols.horns;
+      cx.beginPath(); cx.moveTo(2, -87); cx.quadraticCurveTo(-6, -96, -2, -100); cx.quadraticCurveTo(2, -95, 6, -87); cx.closePath(); cx.fill();
+      cx.beginPath(); cx.moveTo(14, -87); cx.quadraticCurveTo(20, -97, 17, -101); cx.quadraticCurveTo(12, -96, 9, -87); cx.closePath(); cx.fill();
+    } else {
+      cx.fillStyle = cols.dark;
+      cx.beginPath(); cx.moveTo(-2, -82); cx.lineTo(-10, -92); cx.lineTo(-4, -78); cx.closePath(); cx.fill();
+    }
+    cx.fillStyle = cols.helm;
+    cx.beginPath(); cx.ellipse(0, -78, 8, 11, 0.3, 0, Math.PI * 2); cx.fill();
+  } else {
+    /* ===== knight hero ===== */
+    if (cols.cape) {
+      cx.fillStyle = cols.cape;
+      cx.beginPath();
+      cx.moveTo(-6, -62);
+      cx.quadraticCurveTo(-20 - sw * 6, -46, -14 - sw * 10, -14);
+      cx.quadraticCurveTo(-6 - sw * 4, -10, -4, -30);
+      cx.closePath();
+      cx.fill();
+    }
+    cx.strokeStyle = cols.dark; cx.lineWidth = 8;
+    cx.beginPath(); cx.moveTo(-4, -34); cx.lineTo(-8, -18); cx.lineTo(-9, -6); cx.stroke();
+    cx.beginPath(); cx.moveTo(6, -34); cx.lineTo(9, -18); cx.lineTo(10, -6); cx.stroke();
+    cx.fillStyle = cols.dark;
+    cx.beginPath(); cx.moveTo(-13, -8); cx.quadraticCurveTo(-14, 0, -4, 0); cx.lineTo(-3, -8); cx.closePath(); cx.fill();
+    cx.beginPath(); cx.moveTo(6, -8); cx.quadraticCurveTo(5, 0, 15, 0); cx.lineTo(15, -8); cx.closePath(); cx.fill();
+    cx.fillStyle = main;
+    cx.beginPath();
+    cx.moveTo(-15, -62);
+    cx.quadraticCurveTo(-13, -70, 0, -70);
+    cx.quadraticCurveTo(13, -70, 15, -62);
+    cx.lineTo(11, -36);
+    cx.quadraticCurveTo(0, -32, -11, -36);
+    cx.closePath(); cx.fill();
+    cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(0, -66); cx.lineTo(0, -38); cx.stroke();
+    cx.beginPath(); cx.moveTo(-11, -50); cx.lineTo(11, -50); cx.stroke();
+    cx.fillStyle = cols.dark; cx.fillRect(-12, -40, 24, 5);
+    cx.fillStyle = cols.accent; cx.fillRect(-2, -40, 4, 5);
+    cx.fillStyle = cols.helm;
+    cx.beginPath(); cx.arc(-13, -60, 7, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(13, -60, 7, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = cols.accent;
+    cx.beginPath(); cx.arc(-13, -60, 3, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(13, -60, 3, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = cols.dark; cx.lineWidth = 6;
+    cx.beginPath(); cx.moveTo(-10, -56); cx.quadraticCurveTo(-14, -46, -6, -42); cx.stroke();
+    cx.fillStyle = cols.skin; cx.beginPath(); cx.arc(-5, -42, 4, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = cols.skin; cx.fillRect(-3, -70, 6, 4);
+    cx.fillStyle = cols.helm;
+    cx.beginPath(); cx.arc(0, -76, 11, Math.PI, 0); cx.lineTo(11, -70); cx.lineTo(-11, -70); cx.closePath(); cx.fill();
+    cx.fillRect(-11, -78, 22, 8);
+    cx.fillStyle = '#101a16'; cx.fillRect(1, -76, 9, 3);
+    cx.fillStyle = cols.accent; cx.fillRect(1, -80, 2, 8);
+    cx.fillStyle = cols.accent;
+    cx.beginPath();
+    cx.moveTo(-2, -87);
+    cx.quadraticCurveTo(-4, -97, 6, -99);
+    cx.quadraticCurveTo(2, -93, 4, -86);
+    cx.closePath(); cx.fill();
+    var ang = -0.7 - sw * 1.8 - raise * 1.6;
+    cx.save(); cx.translate(11, -58); cx.rotate(ang);
+    cx.strokeStyle = cols.dark; cx.lineWidth = 6;
+    cx.beginPath(); cx.moveTo(-4, 0); cx.lineTo(12, 2); cx.stroke();
+    cx.fillStyle = cols.skin; cx.beginPath(); cx.arc(14, 2, 4, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#5b4a2f'; cx.fillRect(8, -1, 10, 5);
+    cx.fillStyle = cols.accent; cx.fillRect(17, -7, 4, 14);
+    cx.fillStyle = '#d7dedd';
+    cx.beginPath(); cx.moveTo(21, -3); cx.lineTo(58, -1.6); cx.lineTo(64, 0); cx.lineTo(58, 1.6); cx.lineTo(21, 3); cx.closePath(); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(22, -1, 40, 1);
+    cx.fillStyle = cols.accent; cx.beginPath(); cx.arc(6, 2, 3, 0, Math.PI * 2); cx.fill();
+    cx.restore();
+  }
   cx.restore();
 }
 function render() {
@@ -327,7 +416,7 @@ function render() {
   /* player */
   var pl = pxX(), el = exX();
   var plunge = Math.sin(Math.min(pSwing, 1) * Math.PI) * 26;
-  drawWarrior(pl + plunge, gy, 0.95, false, { body: '#e6b23c', dark: '#8a6a24', accent: '#e9e2cf', skin: '#d9b38c', helm: '#b98a2e' }, { swing: pSwing, hurt: 0 });
+  drawWarrior(pl + plunge, gy, 0.95, false, { body: '#e6b23c', dark: '#8a6a24', accent: '#e9e2cf', skin: '#d9b38c', helm: '#b98a2e', cape: '#a23b2a' }, { swing: pSwing, hurt: 0 });
   /* enemy */
   var raise = enemy && enemy.phase === 'windup' ? Math.min(1, enemy.t / enemy.windup) : 0;
   var eslunge = enemy && enemy.phase === 'strike' ? Math.sin(Math.min(enemy.t / 0.35, 1) * Math.PI) * -34 : 0;
@@ -337,7 +426,7 @@ function render() {
     if (enemy.boss) { var tnow = performance.now() / 1000, pul = 1 + Math.sin(tnow * 3) * 0.06; cx.strokeStyle = 'rgba(224,86,60,.3)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(el, gy - 70 * esc, 62 * esc * pul, 0, Math.PI * 2); cx.stroke(); }
     cx.save();
     if (stunned) { cx.translate(el, gy); cx.rotate(Math.sin(enemy.stunned * 22) * 0.08); cx.translate(-el, -gy); }
-    drawWarrior(el + eslunge, gy, esc * (1 + enemy.hurt * 0.06), true, { body: enemy.boss ? '#a02c20' : enemy.ty.body, dark: enemy.boss ? '#5e1d16' : enemy.ty.dark, accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : enemy.ty.helm, horns: enemy.ty.horns }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
+    drawWarrior(el + eslunge, gy, esc * (1 + enemy.hurt * 0.06), true, { body: enemy.boss ? '#a02c20' : enemy.ty.body, dark: enemy.boss ? '#5e1d16' : enemy.ty.dark, accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : enemy.ty.helm, horns: enemy.ty.horns, monster: true }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
     cx.restore();
     /* ring telegraph */
     if (enemy.phase === 'windup') {
