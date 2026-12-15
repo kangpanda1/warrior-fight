@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Warrior Fight — Tap Idle</title>
+<title>Warrior Fight — Idle Parry</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#0e1a17;font-family:system-ui,'Segoe UI',sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -31,6 +31,16 @@ html,body{height:100%;overflow:hidden;background:#0e1a17;font-family:system-ui,'
 .buy:disabled{opacity:.35}
 #toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);background:rgba(19,32,25,.92);border:1px solid #e6b23c;color:#e9e2cf;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;font-size:14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #hint{position:fixed;left:50%;bottom:126px;transform:translateX(-50%);color:rgba(40,60,50,.6);font-size:13px;pointer-events:none;white-space:nowrap}
+#muteBtn{position:fixed;top:10px;right:12px;pointer-events:auto;background:rgba(19,32,25,.75);border:1px solid rgba(233,226,207,.35);color:#e9e2cf;border-radius:10px;padding:6px 9px;font-size:15px;z-index:6;cursor:pointer}
+#rageBtn{pointer-events:auto;padding:12px 16px;border-radius:12px;background:#8e44ad;color:#fff;font-weight:800;font-size:15px;border:2px solid rgba(233,226,207,.5);box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer}
+#rageBtn.cd{opacity:.35;filter:grayscale(1)}
+#ascBtn{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);pointer-events:auto;padding:12px 18px;border-radius:12px;background:#e67e22;color:#fff;font-weight:800;font-size:15px;border:2px solid #f7d774;box-shadow:0 4px 0 rgba(0,0,0,.4);display:none;z-index:4;cursor:pointer}
+#ascBtn.arm{background:#c0392b}
+#flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .25s;z-index:7}
+#howto{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,26,23,.72);z-index:8;transition:opacity .3s;pointer-events:none}
+#howto .card{background:#132019;border:2px solid #e6b23c;border-radius:16px;padding:22px 26px;max-width:360px;color:#e9e2cf;text-align:center}
+#howto h2{color:#e6b23c;margin-bottom:10px}
+#howto p{font-size:13px;line-height:1.7;opacity:.85}
 </style>
 </head>
 <body>
@@ -41,9 +51,9 @@ html,body{height:100%;overflow:hidden;background:#0e1a17;font-family:system-ui,'
   <div id="center"><div id="coins">0</div><div id="waveline">Wave 1</div><div id="combo"></div></div>
   <div style="width:150px;text-align:right;font-size:11px;opacity:.7" id="dpsline"></div>
 </div>
-<div id="hint">tap buat serang · parry pas ring kuning</div>
+<div id="hint">klik/Space serang · P parry · Q amuk · U upgrade · M suara</div>
 <div class="bottom">
-  <button id="upBtn">Upgrade</button>
+  <div style="display:flex;gap:10px;align-items:center"><button id="upBtn">Upgrade</button><button id="rageBtn">AMUK (Q)</button></div>
   <button id="parryBtn">PARRY</button>
 </div>
 <div id="panel">
@@ -51,6 +61,10 @@ html,body{height:100%;overflow:hidden;background:#0e1a17;font-family:system-ui,'
   <div id="rows"></div>
 </div>
 <div id="toast"></div>
+<button id="ascBtn">NAIK</button>
+<div id="flash"></div>
+<div id="howto"><div class="card"><h2>Warrior Fight</h2><p>klik/Space = serang · <b>P</b> = parry pas ring kuning<br><b>Q</b> = amuk (tap x2, 8 dtk) · <b>U</b> = upgrade · <b>M</b> = suara</p><p style="margin-top:8px">parry sukses: musuh stun, tap berikutnya x3, koin dobel</p><p style="margin-top:8px;opacity:.7">tiap 10 wave bisa NAIK: dapat relik permanen</p></div></div>
+<button id="muteBtn">🔊</button>
 <script src="app.js"></script>
 </body>
 </html>

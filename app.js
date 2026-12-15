@@ -14,7 +14,7 @@ window.addEventListener('resize', resize); resize();
 /* ---------- save ---------- */
 var SAVE_KEY = 'wf-save-v1';
 function defaults() {
-  return { coins: 0, wave: 1, hp: 100, combo: 0, parries: 0, kills: 0,
+  return { coins: 0, wave: 1, hp: 100, combo: 0, parries: 0, kills: 0, relics: 0, mute: 0,
     lvl: { sword: 0, auto: 0, crit: 0, parry: 0, coin: 0, regen: 0 },
     lastSeen: Date.now() };
 }
@@ -33,13 +33,13 @@ setInterval(saveNow, 5000);
 window.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
 
 /* ---------- stat turunan ---------- */
-function tapDmg() { return 5 * Math.pow(1.6, S.lvl.sword); }
-function autoDps() { return 2.2 * Math.pow(1.55, S.lvl.auto); }
+function tapDmg() { return 5 * Math.pow(1.6, S.lvl.sword) * relicDmg(); }
+function autoDps() { return 2.2 * Math.pow(1.55, S.lvl.auto) * relicDmg(); }
 function critCh() { return Math.min(0.05 + 0.02 * S.lvl.crit, 0.6); }
 function parryWin() { return 0.35 + 0.05 * S.lvl.parry; }
 function maxHp() { return 100 + 25 * S.lvl.regen; }
 function regen() { return 2 + 1.5 * S.lvl.regen; }
-function coinMult() { return (1 + 0.10 * S.lvl.coin) * (1 + 0.05 * Math.min(S.combo, 20)); }
+function coinMult() { return (1 + 0.10 * S.lvl.coin) * (1 + 0.05 * Math.min(S.combo, 20)) * relicCoin(); }
 function eHp(w) { return 40 * Math.pow(1.33, w - 1) * (w % 5 === 0 ? 6 : 1); }
 var UPS = [
   { k: 'sword', name: 'Pedang', base: 20, g: 1.7, info: function (l) { return 'damage tap ' + fmt(5 * Math.pow(1.6, l)) + ' (+' + Math.round((Math.pow(1.6, l + 1) - Math.pow(1.6, l)) * 50) + '%)'; } },
@@ -50,6 +50,51 @@ var UPS = [
   { k: 'regen', name: 'Pulih', base: 80, g: 1.9, info: function (l) { return fmt(100 + 25 * l) + ' hp, pulih ' + (2 + 1.5 * l).toFixed(1) + '/dtk'; } }
 ];
 function upCost(u) { return Math.ceil(u.base * Math.pow(u.g, S.lvl[u.k])); }
+function relicDmg() { return Math.pow(1.15, S.relics || 0); }
+function relicCoin() { return Math.pow(1.05, S.relics || 0); }
+/* variasi musuh */
+var ETYPES = [
+  { nm: 'monster', hpMul: 1, spdMul: 1, body: '#c0392b', dark: '#5e1d16', helm: '#8e2b20', horns: '#f0e0c0' },
+  { nm: 'orc hijau', hpMul: 1.25, spdMul: 0.92, body: '#4c9a4c', dark: '#2c5e2e', helm: '#2f6b31', horns: null },
+  { nm: 'shaman ungu', hpMul: 0.85, spdMul: 1.3, body: '#8e44ad', dark: '#4a235a', helm: '#5b2c6f', horns: '#e9e2cf' },
+  { nm: 'penjaga batu', hpMul: 1.55, spdMul: 0.75, body: '#8b8f8d', dark: '#4a4f50', helm: '#5d6a6b', horns: '#aab7b8' }
+];
+function pickType(w) { return ETYPES[(w + Math.floor(w / 7)) % ETYPES.length]; }
+/* amuk: skill aktif, tap x2 selama 8 dtk, cd 60 dtk */
+var rageT = 0, rageCd = 0;
+function rageMult() { return rageT > 0 ? 2 : 1; }
+function useRage() {
+  hideHowto();
+  if (rageCd > 0 || !enemy || panelOpen()) return;
+  rageT = 8; rageCd = 60;
+  addFloater(W / 2, H * 0.4, 'AMUK! tap x2 (8 dtk)', '#e8890c', 28);
+  blip(440, 0.25, 'sawtooth', 0.09); shake(0.4);
+  flashWhite(0.25); syncSkill();
+}
+/* naik: prestige, tiap 10 wave = 1 relik (+15% damage, +5% koin permanen) */
+var ascArm = 0;
+function relicGain() { return Math.floor(S.wave / 10); }
+function canAscend() { return relicGain() > 0; }
+function doAscend() {
+  var g = relicGain(); S.relics += g;
+  S.coins = 0; S.wave = 1; S.combo = 0; S.hp = maxHp();
+  S.lvl = { sword: 0, auto: 0, crit: 0, parry: 0, coin: 0, regen: 0 };
+  rageT = 0; rageCd = 0; ascArm = 0;
+  spawnEnemy(); floaters.length = 0; parts.length = 0;
+  addFloater(W / 2, H * 0.42, 'NAIK! +' + g + ' relik', '#e6b23c', 30);
+  toast('relik total ' + S.relics + ' (damage x' + relicDmg().toFixed(2).replace('.', ',') + ', koin x' + relicCoin().toFixed(2).replace('.', ',') + ')');
+  blip(660, 0.2, 'triangle', 0.1); flashWhite(0.4); shake(0.5);
+  renderPanel(); hud(); saveNow(); syncSkill();
+}
+function syncSkill() {
+  var rb = document.getElementById('rageBtn');
+  rb.textContent = rageCd > 0 ? 'AMUK ' + Math.ceil(rageCd) + 's' : 'AMUK (Q)';
+  rb.className = rageCd > 0 ? 'cd' : '';
+  var ab = document.getElementById('ascBtn');
+  ab.style.display = canAscend() ? '' : 'none';
+  ab.textContent = 'NAIK +' + relicGain() + ' relik';
+  ab.className = ascArm > 0 ? 'arm' : '';
+}
 
 /* ---------- format ---------- */
 function fmt(n) {
@@ -62,7 +107,7 @@ function fmt(n) {
 /* ---------- audio kecil (sintesis sendiri) ---------- */
 var AC = null;
 function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return AC; }
-function blip(f, d, type, vol) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || 0.06, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + d); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + d); }
+function blip(f, d, type, vol) { if (S.mute) return; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || 0.06, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + d); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + d); }
 
 /* ---------- efek ---------- */
 var trauma = 0, hitstopUntil = 0;
@@ -76,10 +121,13 @@ function hitstop(s) { var now = performance.now() / 1000; if (now + s > hitstopU
 var enemy = null;
 function spawnEnemy() {
   var boss = S.wave % 5 === 0;
-  enemy = { maxHp: eHp(S.wave), hp: eHp(S.wave), boss: boss, phase: 'idle', t: 0,
-    windup: Math.max(1.2, 2.6 - S.wave * 0.03) * (boss ? 0.8 : 1),
+  var ty = boss ? ETYPES[0] : pickType(S.wave);
+  var hp = eHp(S.wave) * ty.hpMul;
+  enemy = { maxHp: hp, hp: hp, boss: boss, ty: ty, phase: 'idle', t: 0,
+    windup: Math.max(1.2, 2.6 - S.wave * 0.03) * (boss ? 0.8 : 1) / ty.spdMul,
     strikeCd: 1.4 + Math.random() * 1.6, struck: false, everParried: false,
     stunned: 0, hurt: 0, x: 0 };
+  syncSkill();
 }
 function killEnemy() {
   var c = enemy.maxHp * 0.5 * coinMult() * (enemy.everParried ? 2 : 1);
@@ -112,7 +160,7 @@ function pxX() { return W * 0.20; }
 /* ---------- aksi ---------- */
 function attack() {
   if (!enemy || panelOpen()) return;
-  var dmg = tapDmg(), crit = Math.random() < critCh();
+  var dmg = tapDmg() * rageMult(), crit = Math.random() < critCh();
   if (enemy.everParried && !enemy.parriedUsed) { dmg *= 3; crit = true; enemy.parriedUsed = true; }
   else if (crit) dmg *= 3;
   dealDamage(dmg, crit);
@@ -120,6 +168,7 @@ function attack() {
 }
 var parryCd = 0;
 function tryParry() {
+  hideHowto();
   if (!enemy || parryCd > 0 || panelOpen()) return;
   var ok = false;
   if (enemy.phase === 'windup') {
@@ -140,7 +189,7 @@ function tryParry() {
   addFloater(exX(), groundY() - 200, 'PARRY!', '#e6b23c', 38);
   addFloater(exX(), groundY() - 160, '+' + fmt(bonus), '#e6b23c', 16);
   burst(exX(), groundY() - 110, '#e6b23c', 18, 300);
-  hitstop(0.09); shake(0.7);
+  hitstop(0.09); shake(0.7); flashWhite(0.5);
   blip(880, 0.12, 'triangle', 0.12);
   S.hp = Math.min(maxHp(), S.hp + maxHp() * 0.15);
   saveNow(); renderPanel();
@@ -173,6 +222,11 @@ spawnEnemy();
 var pSwing = 0, autoTick = 0, dpsShow = 0, saveTick = 0, vignT = 0;
 function update(dt) {
   parryCd = Math.max(0, parryCd - dt);
+  rageT = Math.max(0, rageT - dt);
+  var rcdPrev = Math.ceil(rageCd);
+  rageCd = Math.max(0, rageCd - dt);
+  ascArm = Math.max(0, ascArm - dt);
+  if (Math.ceil(rageCd) !== rcdPrev) syncSkill();
   pSwing = Math.max(0, pSwing - dt * 4);
   trauma = Math.max(0, trauma - dt * 1.6);
   vignT = Math.max(0, vignT - dt);
@@ -279,9 +333,10 @@ function render() {
   if (enemy) {
     var esc = enemy.boss ? 3.0 : 2.2;
     var stunned = enemy.stunned > 0;
+    if (enemy.boss) { var tnow = performance.now() / 1000, pul = 1 + Math.sin(tnow * 3) * 0.06; cx.strokeStyle = 'rgba(224,86,60,.3)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(el, gy - 70 * esc, 62 * esc * pul, 0, Math.PI * 2); cx.stroke(); }
     cx.save();
     if (stunned) { cx.translate(el, gy); cx.rotate(Math.sin(enemy.stunned * 22) * 0.08); cx.translate(-el, -gy); }
-    drawWarrior(el + eslunge, gy, esc, true, { body: enemy.boss ? '#a02c20' : '#c0392b', dark: '#5e1d16', accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : '#8e2b20', horns: '#f0e0c0' }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
+    drawWarrior(el + eslunge, gy, esc * (1 + enemy.hurt * 0.06), true, { body: enemy.boss ? '#a02c20' : enemy.ty.body, dark: enemy.boss ? '#5e1d16' : enemy.ty.dark, accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : enemy.ty.helm, horns: enemy.ty.horns }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
     cx.restore();
     /* ring telegraph */
     if (enemy.phase === 'windup') {
@@ -298,7 +353,7 @@ function render() {
     var bw = Math.min(340, W * 0.7), byy = 96;
     cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(W / 2 - bw / 2 - 2, byy - 2, bw + 4, 16);
     cx.fillStyle = '#e74c3c'; cx.fillRect(W / 2 - bw / 2, byy, bw * Math.max(0, enemy.hp / enemy.maxHp), 12);
-    cx.fillStyle = '#3a4a42'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : 'monster wave ' + S.wave, W / 2, byy + 28);
+    cx.fillStyle = '#3a4a42'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : enemy.ty.nm + ' wave ' + S.wave, W / 2, byy + 28);
   }
   /* partikel + floater */
   for (var i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
@@ -324,7 +379,7 @@ function hud() {
   comboEl.textContent = S.combo > 0 ? 'combo parry ' + S.combo + ' (koin +' + Math.round(5 * Math.min(S.combo, 20)) + '%)' : '';
   hpFill.style.width = Math.max(0, 100 * S.hp / maxHp()) + '%';
   hpText.textContent = Math.ceil(Math.max(0, S.hp)) + '/' + maxHp();
-  dpsLine.textContent = 'auto ' + fmt(autoDps()) + '/dtk';
+  dpsLine.textContent = 'auto ' + fmt(autoDps()) + '/dtk' + (S.relics ? ' \u00b7 relik ' + S.relics : '');
 }
 function toast(txt) { var t = document.getElementById('toast'); t.textContent = txt; t.style.opacity = 1; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.opacity = 0; }, 4000); }
 
@@ -368,13 +423,32 @@ document.getElementById('closeBtn').addEventListener('click', function (e) { e.s
 panel.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
 
 /* ---------- input ---------- */
-cv.addEventListener('pointerdown', function (e) { e.preventDefault(); attack(); });
+cv.addEventListener('pointerdown', function (e) { e.preventDefault(); hideHowto(); attack(); });
 document.getElementById('parryBtn').addEventListener('click', function (e) { e.stopPropagation(); tryParry(); });
+document.getElementById('rageBtn').addEventListener('click', function (e) { e.stopPropagation(); useRage(); });
+document.getElementById('ascBtn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (!canAscend()) return;
+  if (ascArm <= 0) { ascArm = 3; toast('klik lagi buat NAIK: progress reset, dapat relik permanen'); syncSkill(); return; }
+  doAscend();
+});
+document.getElementById('muteBtn').addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
+function toggleMute() { S.mute = S.mute ? 0 : 1; document.getElementById('muteBtn').textContent = S.mute ? '\u{1F507}' : '\u{1F50A}'; saveNow(); }
 window.addEventListener('keydown', function (e) {
+  hideHowto();
   if (e.code === 'Space') { e.preventDefault(); attack(); }
   else if (e.code === 'KeyP') tryParry();
+  else if (e.code === 'KeyQ') useRage();
+  else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyU') panel.classList.toggle('open');
 });
+
+/* ---------- how-to + flash ---------- */
+var flashEl = document.getElementById('flash');
+function flashWhite(o) { flashEl.style.opacity = o; clearTimeout(flashWhite._t); flashWhite._t = setTimeout(function () { flashEl.style.opacity = 0; }, 60); }
+var howto = document.getElementById('howto'), howtoGone = false;
+function hideHowto() { if (howtoGone) return; howtoGone = true; howto.style.opacity = 0; setTimeout(function () { howto.style.display = 'none'; }, 350); }
+if (S.kills > 0) { howtoGone = true; howto.style.display = 'none'; }
 
 /* ---------- loop ---------- */
 var last = performance.now();
