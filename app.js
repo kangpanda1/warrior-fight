@@ -55,10 +55,11 @@ function relicDmg() { return Math.pow(1.15, S.relics || 0); }
 function relicCoin() { return Math.pow(1.05, S.relics || 0); }
 /* variasi musuh */
 var ETYPES = [
-  { nm: 'monster', hpMul: 1, spdMul: 1, body: '#c0392b', dark: '#5e1d16', helm: '#8e2b20', horns: '#f0e0c0' },
-  { nm: 'green orc', hpMul: 1.25, spdMul: 0.92, body: '#4c9a4c', dark: '#2c5e2e', helm: '#2f6b31', horns: null },
-  { nm: 'purple shaman', hpMul: 0.85, spdMul: 1.3, body: '#8e44ad', dark: '#4a235a', helm: '#5b2c6f', horns: '#e9e2cf' },
-  { nm: 'stone guardian', hpMul: 1.55, spdMul: 0.75, body: '#8b8f8d', dark: '#4a4f50', helm: '#5d6a6b', horns: '#aab7b8' }
+  { nm: 'goblin', anim: 'm_goblin', hpMul: 0.9, spdMul: 1.22, body: '#4c9a4c', dark: '#2c5e2e', helm: '#2f6b31', horns: null },
+  { nm: 'orc', anim: 'm_orc', hpMul: 1.3, spdMul: 0.9, body: '#6a8f3f', dark: '#3a5423', helm: '#4a6a2a', horns: null },
+  { nm: 'slime', anim: 'm_slime', hpMul: 0.75, spdMul: 1.05, body: '#3aa0e8', dark: '#1d5f96', helm: '#2a7fc0', horns: null },
+  { nm: 'skeleton', anim: 'm_skeleton', hpMul: 1.05, spdMul: 1.0, body: '#e8e2d2', dark: '#9a927e', helm: '#cfc7b2', horns: null },
+  { nm: 'demon', anim: 'm_demon', hpMul: 1.5, spdMul: 0.85, body: '#a02c20', dark: '#5e1d16', helm: '#6b2018', horns: '#f0e0c0' }
 ];
 function pickType(w) { return ETYPES[(w + Math.floor(w / 7)) % ETYPES.length]; }
 /* amuk: skill aktif, tap x2 selama 8 dtk, cd 60 dtk */
@@ -288,7 +289,10 @@ var SPRITES = {};
   var defs = { hero: 'img/hero.png', monster: 'img/monster.png', orc: 'img/orc.png', shaman: 'img/shaman.png', golem: 'img/golem.png' };
   for (var k in defs) { var im = new Image(); im.src = defs[k]; SPRITES[k] = im; }
 })();
-var BGIMG = new Image(); BGIMG.src = 'img/bg.png';
+var MANIFEST = { k_idle:{n:6,w:96,h:88}, k_walk:{n:6,w:89,h:91}, k_run:{n:6,w:96,h:92}, k_attack:{n:6,w:96,h:90}, k_hurt:{n:5,w:96,h:85}, k_die:{n:5,w:110,h:88}, m_goblin:{n:5,w:101,h:89}, m_orc:{n:5,w:134,h:109}, m_slime:{n:5,w:88,h:62}, m_skeleton:{n:5,w:133,h:102}, m_demon:{n:5,w:130,h:112} };
+var ANIM = {};
+(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=8'; ANIM[k] = a; } })();
+var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=8';
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
@@ -299,19 +303,27 @@ function drawWarrior(x, y, s, flip, cols, pose) {
   function sh() { cx.strokeStyle = OUT; cx.lineWidth = 3; cx.stroke(); }
   cx.lineJoin = 'round'; cx.lineCap = 'round';
   cx.fillStyle = 'rgba(25,17,9,.30)'; cx.beginPath(); cx.ellipse(2, 2, 34, 7, 0, 0, Math.PI * 2); cx.fill();
-  var _spr = null;
-  if (cols.monster) { var _m = { 'green orc': 'orc', 'purple shaman': 'shaman', 'stone guardian': 'golem' }; _spr = SPRITES[_m[cols.etype || 'monster'] || 'monster']; }
-  else _spr = SPRITES.hero;
-  if (_spr && _spr.complete && _spr.naturalWidth > 0) {
-    var _h = 112, _w = _spr.naturalWidth / _spr.naturalHeight * _h;
+  var _key = cols.monster ? (cols.etype === 'boss' ? 'm_demon' : (cols.anim || 'm_goblin')) : 'k_idle';
+  var _img = ANIM[_key], _mf = MANIFEST[_key];
+  if (_img && _mf && _img.complete && _img.naturalWidth > 0) {
+    var n = _mf.n, cw = _mf.w, chh = _mf.h, frame = 0;
+    if (cols.monster) {
+      if (raise > 0.12) frame = n - 1;
+      else if (pose.strike) frame = Math.max(0, n - 2);
+      else frame = Math.floor(performance.now() / 170) % n;
+    } else {
+      if (sw > 0) frame = Math.max(0, Math.min(n - 1, Math.floor((1 - sw) * n)));
+      else frame = Math.floor(performance.now() / 125) % n;
+    }
+    var _hh = cols.monster ? 112 : 124;
+    var _w2 = cw / chh * _hh;
     cx.save();
     if (cols.monster) cx.scale(-1, 1);
     var _lean = cols.monster ? raise * 0.13 : sw * 0.16;
     cx.rotate(_lean);
-    var _sq = 1 + Math.sin(performance.now() / 320 + (cols.monster ? 2 : 0)) * 0.014;
-    cx.scale(1, _sq);
+    try { cx.imageSmoothingEnabled = false; } catch (e) {}
     if (hurt > 0) { try { cx.filter = 'brightness(2.6) saturate(.45)'; } catch (e) {} }
-    cx.drawImage(_spr, -_w / 2, -_h, _w, _h);
+    cx.drawImage(_img, frame * cw, 0, cw, chh, -_w2 / 2, -_hh, _w2, _hh);
     try { cx.filter = 'none'; } catch (e) {}
     cx.restore();
     cx.restore();
@@ -560,7 +572,7 @@ function render() {
     if (enemy.boss) { var tnow = performance.now() / 1000, pul = 1 + Math.sin(tnow * 3) * 0.06; cx.strokeStyle = 'rgba(224,86,60,.3)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(el, gy - 70 * esc, 62 * esc * pul, 0, Math.PI * 2); cx.stroke(); }
     cx.save();
     if (stunned) { cx.translate(el, gy); cx.rotate(Math.sin(enemy.stunned * 22) * 0.08); cx.translate(-el, -gy); }
-    drawWarrior(el + eslunge, gy, esc * (1 + enemy.hurt * 0.06), true, { body: enemy.boss ? '#a02c20' : enemy.ty.body, dark: enemy.boss ? '#5e1d16' : enemy.ty.dark, accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : enemy.ty.helm, horns: enemy.ty.horns, monster: true, etype: enemy.boss ? 'boss' : enemy.ty.nm }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
+    drawWarrior(el + eslunge, gy, esc * (1 + enemy.hurt * 0.06), true, { body: enemy.boss ? '#a02c20' : enemy.ty.body, dark: enemy.boss ? '#5e1d16' : enemy.ty.dark, accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : enemy.ty.helm, horns: enemy.ty.horns, monster: true, etype: enemy.boss ? 'boss' : enemy.ty.nm, anim: enemy.ty.anim }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0, strike: enemy.phase === 'strike' });
     cx.restore();
     /* ring telegraph */
     if (enemy.phase === 'windup') {
