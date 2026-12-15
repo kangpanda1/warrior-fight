@@ -3,9 +3,10 @@
 var cv = document.getElementById('cv');
 var cx = cv.getContext('2d');
 var W = 0, H = 0, DPR = 1;
+var stage = document.getElementById('stage');
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
+  W = stage.clientWidth; H = stage.clientHeight;
   cv.width = W * DPR; cv.height = H * DPR;
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
 }
@@ -154,9 +155,9 @@ function dealDamage(dmg, crit, silent) {
   if (crit) hitstop(0.05);
   if (enemy.hp <= 0) killEnemy();
 }
-function exX() { return W * 0.62; }
-function groundY() { return H * 0.74; }
-function pxX() { return W * 0.20; }
+function exX() { return W * 0.65; }
+function groundY() { return H * 0.80; }
+function pxX() { return W * 0.23; }
 
 /* ---------- aksi ---------- */
 function attack() {
@@ -286,6 +287,7 @@ var SPRITES = {};
 (function () {
   var defs = { hero: 'img/hero.png', monster: 'img/monster.png', orc: 'img/orc.png', shaman: 'img/shaman.png', golem: 'img/golem.png' };
   for (var k in defs) { var im = new Image(); im.src = defs[k]; SPRITES[k] = im; }
+var BGIMG = new Image(); BGIMG.src = 'img/bg.png';
 })();
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
@@ -532,18 +534,16 @@ function render() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   var sx = 0, sy = 0;
   if (trauma > 0) { var t2 = trauma * trauma; sx = (Math.random() * 2 - 1) * 14 * t2; sy = (Math.random() * 2 - 1) * 10 * t2; }
-  /* langit siang + lembah, band flat gaya tap titans */
-  cx.fillStyle = '#d8ecef'; cx.fillRect(0, 0, W, H);
-  cx.fillStyle = '#c3e2e8'; cx.fillRect(0, H * 0.22, W, H * 0.18);
-  cx.fillStyle = '#b0d6df'; cx.fillRect(0, H * 0.40, W, H * 0.20);
-  cx.fillStyle = '#f7d774'; cx.beginPath(); cx.arc(W * 0.84, H * 0.13, 26, 0, Math.PI * 2); cx.fill();
-  cx.fillStyle = 'rgba(255,255,255,.85)';
-  for (var ci = 0; ci < clouds.length; ci++) { var cl = clouds[ci]; cx.beginPath(); cx.arc(cl.x * W, cl.y * H, cl.s * 0.6, 0, Math.PI * 2); cx.arc(cl.x * W + cl.s * 0.7, cl.y * H + 4, cl.s * 0.45, 0, Math.PI * 2); cx.arc(cl.x * W - cl.s * 0.6, cl.y * H + 5, cl.s * 0.4, 0, Math.PI * 2); cx.fill(); }
-  for (var mi = 0; mi < mountains.length; mi++) { var m = mountains[mi]; cx.fillStyle = m.far ? '#9dc2ab' : '#7dab8f'; cx.beginPath(); cx.moveTo((m.x - m.w) * W, groundY()); cx.lineTo(m.x * W, groundY() - m.h * H); cx.lineTo((m.x + m.w) * W, groundY()); cx.closePath(); cx.fill(); }
-  cx.fillStyle = '#5d9a4e'; cx.fillRect(0, groundY(), W, H - groundY());
-  cx.fillStyle = '#4c8540'; cx.fillRect(0, groundY() + 26, W, H - groundY() - 26);
+  /* latar lukisan 9:16 (img/bg.png), ikut goyang halus saat trauma */
+  if (BGIMG.complete && BGIMG.naturalWidth) {
+    var bs = Math.max(W / BGIMG.naturalWidth, H / BGIMG.naturalHeight);
+    var bw = BGIMG.naturalWidth * bs, bh = BGIMG.naturalHeight * bs;
+    cx.drawImage(BGIMG, (W - bw) / 2 + sx * 0.4, (H - bh) / 2 + sy * 0.4, bw, bh);
+  } else {
+    cx.fillStyle = '#d8ecef'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = '#5d9a4e'; cx.fillRect(0, groundY(), W, H - groundY());
+  }
   cx.save(); cx.translate(sx, sy);
-  cx.fillStyle = '#e6b23c'; cx.fillRect(0, groundY() - 3, W, 3);
 
   var gy = groundY();
   /* player */
@@ -554,7 +554,7 @@ function render() {
   var raise = enemy && enemy.phase === 'windup' ? Math.min(1, enemy.t / enemy.windup) : 0;
   var eslunge = enemy && enemy.phase === 'strike' ? Math.sin(Math.min(enemy.t / 0.35, 1) * Math.PI) * -34 : 0;
   if (enemy) {
-    var esc = enemy.boss ? 3.0 : 2.2;
+    var esc = enemy.boss ? 2.55 : 1.9;
     var stunned = enemy.stunned > 0;
     if (enemy.boss) { var tnow = performance.now() / 1000, pul = 1 + Math.sin(tnow * 3) * 0.06; cx.strokeStyle = 'rgba(224,86,60,.3)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(el, gy - 70 * esc, 62 * esc * pul, 0, Math.PI * 2); cx.stroke(); }
     cx.save();
