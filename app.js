@@ -530,6 +530,7 @@ function drawWarrior(x, y, s, flip, cols, pose) {
   cx.restore();
 }
 
+function rrPath(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function render() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   var sx = 0, sy = 0;
@@ -573,16 +574,17 @@ function render() {
     }
     if (stunned) { addStars(el, gy - 150); }
     /* hp bar musuh: atas tengah, gaya tap titans */
-    var bw = Math.min(340, W * 0.7), byy = 96;
-    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(W / 2 - bw / 2 - 2, byy - 2, bw + 4, 16);
-    cx.fillStyle = '#e74c3c'; cx.fillRect(W / 2 - bw / 2, byy, bw * Math.max(0, enemy.hp / enemy.maxHp), 12);
-    cx.fillStyle = '#3a4a42'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : enemy.ty.nm + ' wave ' + S.wave, W / 2, byy + 28);
+    var bw = Math.min(340, W * 0.7), byy = 96, frac = Math.max(0, enemy.hp / enemy.maxHp);
+    rrPath(W / 2 - bw / 2 - 3, byy - 3, bw + 6, 20, 10); cx.fillStyle = 'rgba(40,26,10,.55)'; cx.fill();
+    rrPath(W / 2 - bw / 2, byy, bw, 14, 7); cx.fillStyle = '#f5b73a'; cx.fill();
+    cx.save(); rrPath(W / 2 - bw / 2 + 2, byy + 2, bw - 4, 10, 5); cx.clip(); cx.fillStyle = '#d63a2f'; cx.fillRect(W / 2 - bw / 2 + 2, byy + 2, (bw - 4) * frac, 10); cx.restore();
+    cx.fillStyle = '#3a2a18'; cx.font = '700 13px "Baloo 2",system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : enemy.ty.nm + ' wave ' + S.wave, W / 2, byy + 30);
   }
   /* partikel + floater */
   for (var i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
   cx.globalAlpha = 1;
   cx.textAlign = 'center';
-  for (var i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px system-ui'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,30,25,.7)'; cx.strokeText(f2.txt, f2.x, f2.y); cx.fillText(f2.txt, f2.x, f2.y); }
+  for (var i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px "Baloo 2",system-ui'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,30,25,.7)'; cx.strokeText(f2.txt, f2.x, f2.y); cx.fillText(f2.txt, f2.x, f2.y); }
   cx.globalAlpha = 1;
   cx.restore();
 }
