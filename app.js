@@ -291,8 +291,8 @@ var SPRITES = {};
 })();
 var MANIFEST = { k_idle:{n:6,w:96,h:88}, k_walk:{n:6,w:89,h:91}, k_run:{n:6,w:96,h:92}, k_attack:{n:6,w:96,h:90}, k_hurt:{n:5,w:96,h:85}, k_die:{n:5,w:110,h:88}, m_goblin:{n:5,w:101,h:89}, m_orc:{n:5,w:134,h:109}, m_slime:{n:5,w:88,h:62}, m_skeleton:{n:5,w:133,h:102}, m_demon:{n:5,w:130,h:112} };
 var ANIM = {};
-(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=9'; ANIM[k] = a; } })();
-var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=9';
+(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=10'; ANIM[k] = a; } })();
+var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=10';
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
@@ -310,7 +310,7 @@ function drawWarrior(x, y, s, flip, cols, pose) {
     if (cols.monster) {
       if (raise > 0.12) frame = n - 1;
       else if (pose.strike) frame = Math.max(0, n - 2);
-      else frame = Math.floor(performance.now() / 170) % n;
+      else frame = Math.floor(performance.now() / 170) % Math.max(1, n - 2);
     } else {
       if (sw > 0) frame = Math.max(0, Math.min(n - 1, Math.floor((1 - sw) * n)));
       else frame = Math.floor(performance.now() / 125) % n;
@@ -586,11 +586,11 @@ function render() {
     }
     if (stunned) { addStars(el, gy - 150); }
     /* hp bar musuh: atas tengah, gaya tap titans */
-    var bw = Math.min(340, W * 0.7), byy = 96, frac = Math.max(0, enemy.hp / enemy.maxHp);
+    var bw = Math.min(340, W * 0.7), byy = 122, frac = Math.max(0, enemy.hp / enemy.maxHp);
     rrPath(W / 2 - bw / 2 - 3, byy - 3, bw + 6, 20, 10); cx.fillStyle = 'rgba(40,26,10,.55)'; cx.fill();
     rrPath(W / 2 - bw / 2, byy, bw, 14, 7); cx.fillStyle = '#f5b73a'; cx.fill();
     cx.save(); rrPath(W / 2 - bw / 2 + 2, byy + 2, bw - 4, 10, 5); cx.clip(); cx.fillStyle = '#d63a2f'; cx.fillRect(W / 2 - bw / 2 + 2, byy + 2, (bw - 4) * frac, 10); cx.restore();
-    cx.fillStyle = '#3a2a18'; cx.font = '700 13px "Baloo 2",system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : enemy.ty.nm + ' wave ' + S.wave, W / 2, byy + 30);
+    cx.fillStyle = '#3a2a18'; cx.font = '700 13px "Baloo 2",system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : enemy.ty.nm + ' wave ' + S.wave, W / 2, byy + 24);
   }
   /* partikel + floater */
   for (var i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
