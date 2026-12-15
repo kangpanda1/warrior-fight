@@ -277,7 +277,7 @@ function render() {
   var raise = enemy && enemy.phase === 'windup' ? Math.min(1, enemy.t / enemy.windup) : 0;
   var eslunge = enemy && enemy.phase === 'strike' ? Math.sin(Math.min(enemy.t / 0.35, 1) * Math.PI) * -34 : 0;
   if (enemy) {
-    var esc = enemy.boss ? 2.6 : 1.9;
+    var esc = enemy.boss ? 3.0 : 2.2;
     var stunned = enemy.stunned > 0;
     cx.save();
     if (stunned) { cx.translate(el, gy); cx.rotate(Math.sin(enemy.stunned * 22) * 0.08); cx.translate(-el, -gy); }
@@ -301,10 +301,10 @@ function render() {
     cx.fillStyle = '#3a4a42'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : 'monster wave ' + S.wave, W / 2, byy + 28);
   }
   /* partikel + floater */
-  for (i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
+  for (var i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
   cx.globalAlpha = 1;
   cx.textAlign = 'center';
-  for (i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px system-ui'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,30,25,.7)'; cx.strokeText(f2.txt, f2.x, f2.y); cx.fillText(f2.txt, f2.x, f2.y); }
+  for (var i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px system-ui'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,30,25,.7)'; cx.strokeText(f2.txt, f2.x, f2.y); cx.fillText(f2.txt, f2.x, f2.y); }
   cx.globalAlpha = 1;
   cx.restore();
 }
