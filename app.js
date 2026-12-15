@@ -42,12 +42,12 @@ function regen() { return 2 + 1.5 * S.lvl.regen; }
 function coinMult() { return (1 + 0.10 * S.lvl.coin) * (1 + 0.05 * Math.min(S.combo, 20)) * relicCoin(); }
 function eHp(w) { return 40 * Math.pow(1.33, w - 1) * (w % 5 === 0 ? 6 : 1); }
 var UPS = [
-  { k: 'sword', name: 'Pedang', base: 20, g: 1.7, info: function (l) { return 'damage tap ' + fmt(5 * Math.pow(1.6, l)) + ' (+' + Math.round((Math.pow(1.6, l + 1) - Math.pow(1.6, l)) * 50) + '%)'; } },
-  { k: 'auto', name: 'Auto', base: 30, g: 1.75, info: function (l) { return fmt(2.2 * Math.pow(1.55, l)) + ' dps pas idle'; } },
-  { k: 'crit', name: 'Kritikal', base: 120, g: 2.4, info: function (l) { return Math.round(100 * Math.min(0.05 + 0.02 * l, 0.6)) + '% peluang x3'; } },
-  { k: 'parry', name: 'Parry', base: 90, g: 2.0, info: function (l) { return 'jendela ' + Math.round((0.35 + 0.05 * l) * 1000) + 'ms'; } },
-  { k: 'coin', name: 'Koin', base: 150, g: 2.1, info: function (l) { return 'koin x' + (1 + 0.10 * l).toFixed(1); } },
-  { k: 'regen', name: 'Pulih', base: 80, g: 1.9, info: function (l) { return fmt(100 + 25 * l) + ' hp, pulih ' + (2 + 1.5 * l).toFixed(1) + '/dtk'; } }
+  { k: 'sword', name: 'Sword', base: 20, g: 1.7, info: function (l) { return 'tap damage ' + fmt(5 * Math.pow(1.6, l)) + ' (+' + Math.round((Math.pow(1.6, l + 1) - Math.pow(1.6, l)) * 50) + '%)'; } },
+  { k: 'auto', name: 'Auto', base: 30, g: 1.75, info: function (l) { return fmt(2.2 * Math.pow(1.55, l)) + ' dps while idle'; } },
+  { k: 'crit', name: 'Crit', base: 120, g: 2.4, info: function (l) { return Math.round(100 * Math.min(0.05 + 0.02 * l, 0.6)) + '% chance x3'; } },
+  { k: 'parry', name: 'Parry', base: 90, g: 2.0, info: function (l) { return 'window ' + Math.round((0.35 + 0.05 * l) * 1000) + 'ms'; } },
+  { k: 'coin', name: 'Coins', base: 150, g: 2.1, info: function (l) { return 'coins x' + (1 + 0.10 * l).toFixed(1); } },
+  { k: 'regen', name: 'Recover', base: 80, g: 1.9, info: function (l) { return fmt(100 + 25 * l) + ' hp, heals ' + (2 + 1.5 * l).toFixed(1) + '/s'; } }
 ];
 function upCost(u) { return Math.ceil(u.base * Math.pow(u.g, S.lvl[u.k])); }
 function relicDmg() { return Math.pow(1.15, S.relics || 0); }
@@ -55,9 +55,9 @@ function relicCoin() { return Math.pow(1.05, S.relics || 0); }
 /* variasi musuh */
 var ETYPES = [
   { nm: 'monster', hpMul: 1, spdMul: 1, body: '#c0392b', dark: '#5e1d16', helm: '#8e2b20', horns: '#f0e0c0' },
-  { nm: 'orc hijau', hpMul: 1.25, spdMul: 0.92, body: '#4c9a4c', dark: '#2c5e2e', helm: '#2f6b31', horns: null },
-  { nm: 'shaman ungu', hpMul: 0.85, spdMul: 1.3, body: '#8e44ad', dark: '#4a235a', helm: '#5b2c6f', horns: '#e9e2cf' },
-  { nm: 'penjaga batu', hpMul: 1.55, spdMul: 0.75, body: '#8b8f8d', dark: '#4a4f50', helm: '#5d6a6b', horns: '#aab7b8' }
+  { nm: 'green orc', hpMul: 1.25, spdMul: 0.92, body: '#4c9a4c', dark: '#2c5e2e', helm: '#2f6b31', horns: null },
+  { nm: 'purple shaman', hpMul: 0.85, spdMul: 1.3, body: '#8e44ad', dark: '#4a235a', helm: '#5b2c6f', horns: '#e9e2cf' },
+  { nm: 'stone guardian', hpMul: 1.55, spdMul: 0.75, body: '#8b8f8d', dark: '#4a4f50', helm: '#5d6a6b', horns: '#aab7b8' }
 ];
 function pickType(w) { return ETYPES[(w + Math.floor(w / 7)) % ETYPES.length]; }
 /* amuk: skill aktif, tap x2 selama 8 dtk, cd 60 dtk */
@@ -67,7 +67,7 @@ function useRage() {
   hideHowto();
   if (rageCd > 0 || !enemy || panelOpen()) return;
   rageT = 8; rageCd = 60;
-  addFloater(W / 2, H * 0.4, 'AMUK! tap x2 (8 dtk)', '#e8890c', 28);
+  addFloater(W / 2, H * 0.4, 'RAGE! tap x2 (8s)', '#e8890c', 28);
   blip(440, 0.25, 'sawtooth', 0.09); shake(0.4);
   flashWhite(0.25); syncSkill();
 }
@@ -81,18 +81,18 @@ function doAscend() {
   S.lvl = { sword: 0, auto: 0, crit: 0, parry: 0, coin: 0, regen: 0 };
   rageT = 0; rageCd = 0; ascArm = 0;
   spawnEnemy(); floaters.length = 0; parts.length = 0;
-  addFloater(W / 2, H * 0.42, 'NAIK! +' + g + ' relik', '#e6b23c', 30);
-  toast('relik total ' + S.relics + ' (damage x' + relicDmg().toFixed(2).replace('.', ',') + ', koin x' + relicCoin().toFixed(2).replace('.', ',') + ')');
+  addFloater(W / 2, H * 0.42, 'ASCEND! +' + g + ' relics', '#e6b23c', 30);
+  toast('relics total ' + S.relics + ' (damage x' + relicDmg().toFixed(2).replace('.', ',') + ', coins x' + relicCoin().toFixed(2).replace('.', ',') + ')');
   blip(660, 0.2, 'triangle', 0.1); flashWhite(0.4); shake(0.5);
   renderPanel(); hud(); saveNow(); syncSkill();
 }
 function syncSkill() {
   var rb = document.getElementById('rageBtn');
-  rb.textContent = rageCd > 0 ? 'AMUK ' + Math.ceil(rageCd) + 's' : 'AMUK (Q)';
+  rb.textContent = rageCd > 0 ? 'RAGE ' + Math.ceil(rageCd) + 's' : 'RAGE (Q)';
   rb.className = rageCd > 0 ? 'cd' : '';
   var ab = document.getElementById('ascBtn');
   ab.style.display = canAscend() ? '' : 'none';
-  ab.textContent = 'NAIK +' + relicGain() + ' relik';
+  ab.textContent = 'ASCEND +' + relicGain() + ' relics';
   ab.className = ascArm > 0 ? 'arm' : '';
 }
 
@@ -128,12 +128,13 @@ function spawnEnemy() {
     strikeCd: 1.4 + Math.random() * 1.6, struck: false, everParried: false,
     stunned: 0, hurt: 0, x: 0 };
   syncSkill();
+  if (boss) addFloater(W / 2, H * 0.3, 'BOSS WAVE!', '#e74c3c', 34);
 }
 function killEnemy() {
   var c = enemy.maxHp * 0.5 * coinMult() * (enemy.everParried ? 2 : 1);
   S.coins += c; S.kills++;
   var ex = exX(), ey = groundY() - 90;
-  addFloater(ex, ey - 50, '+' + fmt(c) + ' koin', '#e6b23c', 26);
+  addFloater(ex, ey - 50, '+' + fmt(c) + ' coins', '#e6b23c', 26);
   burst(ex, ey - 20, '#f2c94c', 10, 240);
   burst(ex, ey, enemy.boss ? '#e74c3c' : '#c0392b', enemy.boss ? 26 : 14, 260);
   blip(520, 0.14, 'triangle', 0.09);
@@ -177,7 +178,7 @@ function tryParry() {
     else parryCd = 0.35;
   } else parryCd = 0.6;
   if (!ok) {
-    if (enemy.phase === 'windup') addFloater(exX(), groundY() - 170, 'meleset!', 'rgba(233,226,207,.6)', 14);
+    if (enemy.phase === 'windup') addFloater(exX(), groundY() - 170, 'missed!', 'rgba(233,226,207,.6)', 14);
     blip(110, 0.08, 'sawtooth', 0.04);
     return;
   }
@@ -197,7 +198,7 @@ function tryParry() {
 function KO() {
   S.hp = maxHp(); S.combo = 0;
   if (enemy) { enemy.hp = enemy.maxHp; enemy.phase = 'idle'; enemy.strikeCd = 2; enemy.struck = false; enemy.t = 0; }
-  addFloater(W / 2, H * 0.45, 'TUMBANG! combo ilang', '#e74c3c', 22);
+  addFloater(W / 2, H * 0.45, 'KNOCKED OUT! combo lost', '#e74c3c', 22);
   shake(0.7); hitstop(0.1);
   blip(90, 0.3, 'sawtooth', 0.1);
   saveNow();
@@ -214,7 +215,7 @@ var pendingToast = '';
     if (budget < need) break;
     budget -= need; gained += hp * 0.5 * coinMult(); S.wave++; waves++;
   }
-  if (gained > 0) { S.coins += gained; pendingToast = 'selagi away +' + fmt(gained) + ' koin (' + Math.round(dt / 60) + ' mnt, ' + waves + ' wave)'; }
+  if (gained > 0) { S.coins += gained; pendingToast = 'while away +' + fmt(gained) + ' coins (' + Math.round(dt / 60) + 'm, ' + waves + ' waves)'; }
 })();
 spawnEnemy();
 
@@ -372,14 +373,16 @@ function addStars(x, y) {
 var vign = document.getElementById('vign');
 var coinsEl = document.getElementById('coins'), waveEl = document.getElementById('waveline'), comboEl = document.getElementById('combo');
 var hpFill = document.getElementById('hpfill'), hpText = document.getElementById('hptext'), dpsLine = document.getElementById('dpsline');
-var hudTick = 0;
+var hudTick = 0, coinShow = S.coins;
 function hud() {
-  coinsEl.textContent = fmt(S.coins);
-  waveEl.textContent = 'Wave ' + S.wave + (S.wave % 5 === 0 ? ' (BOS)' : '');
-  comboEl.textContent = S.combo > 0 ? 'combo parry ' + S.combo + ' (koin +' + Math.round(5 * Math.min(S.combo, 20)) + '%)' : '';
+  coinShow += (S.coins - coinShow) * 0.2;
+  if (Math.abs(S.coins - coinShow) < 1) coinShow = S.coins;
+  coinsEl.textContent = fmt(coinShow);
+  waveEl.textContent = 'Wave ' + S.wave + (S.wave % 5 === 0 ? ' (BOSS)' : '');
+  comboEl.textContent = S.combo > 0 ? 'combo parry ' + S.combo + ' (coins +' + Math.round(5 * Math.min(S.combo, 20)) + '%)' : '';
   hpFill.style.width = Math.max(0, 100 * S.hp / maxHp()) + '%';
   hpText.textContent = Math.ceil(Math.max(0, S.hp)) + '/' + maxHp();
-  dpsLine.textContent = 'auto ' + fmt(autoDps()) + '/dtk' + (S.relics ? ' \u00b7 relik ' + S.relics : '');
+  dpsLine.textContent = 'auto ' + fmt(autoDps()) + '/s' + (S.relics ? ' \u00b7 relics ' + S.relics : '');
 }
 function toast(txt) { var t = document.getElementById('toast'); t.textContent = txt; t.style.opacity = 1; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.opacity = 0; }, 4000); }
 
@@ -388,10 +391,11 @@ var panel = document.getElementById('panel'), rowsEl = document.getElementById('
 var rowEls = [];
 function buildPanel() {
   rowsEl.innerHTML = '';
-  UPS.forEach(function (u) {
+  UPS.forEach(function (u, idx) {
     var row = document.createElement('div'); row.className = 'row';
     var left = document.createElement('div');
     var nm = document.createElement('div'); nm.className = 'rname';
+    var kb = document.createElement('kbd'); kb.textContent = idx + 1; nm.appendChild(kb);
     var inf = document.createElement('div'); inf.className = 'rinfo';
     left.appendChild(nm); left.appendChild(inf);
     var btn = document.createElement('button'); btn.className = 'buy';
@@ -429,7 +433,7 @@ document.getElementById('rageBtn').addEventListener('click', function (e) { e.st
 document.getElementById('ascBtn').addEventListener('click', function (e) {
   e.stopPropagation();
   if (!canAscend()) return;
-  if (ascArm <= 0) { ascArm = 3; toast('klik lagi buat NAIK: progress reset, dapat relik permanen'); syncSkill(); return; }
+  if (ascArm <= 0) { ascArm = 3; toast('click again to ASCEND: progress resets, gain permanent relics'); syncSkill(); return; }
   doAscend();
 });
 document.getElementById('muteBtn').addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
@@ -441,6 +445,8 @@ window.addEventListener('keydown', function (e) {
   else if (e.code === 'KeyQ') useRage();
   else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyU') panel.classList.toggle('open');
+  else if (e.code === 'Escape') panel.classList.remove('open');
+  else if (panelOpen() && e.code.indexOf('Digit') === 0) { var di = parseInt(e.code.slice(5), 10); if (di >= 1 && di <= UPS.length) buyUp(UPS[di - 1]); }
 });
 
 /* ---------- how-to + flash ---------- */
