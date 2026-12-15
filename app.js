@@ -289,10 +289,10 @@ var SPRITES = {};
   var defs = { hero: 'img/hero.png', monster: 'img/monster.png', orc: 'img/orc.png', shaman: 'img/shaman.png', golem: 'img/golem.png' };
   for (var k in defs) { var im = new Image(); im.src = defs[k]; SPRITES[k] = im; }
 })();
-var MANIFEST = { k_idle:{n:6,w:96,h:88}, k_walk:{n:6,w:89,h:91}, k_run:{n:6,w:96,h:92}, k_attack:{n:6,w:96,h:90}, k_hurt:{n:5,w:96,h:85}, k_die:{n:5,w:110,h:88}, m_goblin:{n:5,w:101,h:89}, m_orc:{n:5,w:134,h:109}, m_slime:{n:5,w:88,h:62}, m_skeleton:{n:5,w:133,h:102}, m_demon:{n:5,w:130,h:112} };
+var MANIFEST = { k_idle:{n:6,w:99,h:87}, k_walk:{n:6,w:90,h:89}, k_run:{n:6,w:107,h:91}, k_attack:{n:6,w:109,h:93}, k_hurt:{n:5,w:90,h:86}, k_die:{n:5,w:92,h:78}, m_goblin:{n:5,w:105,h:92}, m_orc:{n:5,w:144,h:116}, m_slime:{n:5,w:86,h:57}, m_skeleton:{n:5,w:145,h:93}, m_demon:{n:5,w:157,h:131} };
 var ANIM = {};
-(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=10'; ANIM[k] = a; } })();
-var BGIMG = new Image(); BGIMG.src = 'img/bg.png?v=10';
+(function () { for (var k in MANIFEST) { var a = new Image(); a.src = 'img/anim/' + k + '.png?v=11'; ANIM[k] = a; } })();
+var BGIMG = new Image(); BGIMG.src = 'img/bg.jpg?v=1';
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
