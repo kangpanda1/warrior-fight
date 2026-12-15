@@ -85,7 +85,8 @@ function killEnemy() {
   var c = enemy.maxHp * 0.5 * coinMult() * (enemy.everParried ? 2 : 1);
   S.coins += c; S.kills++;
   var ex = exX(), ey = groundY() - 90;
-  addFloater(ex, ey - 40, '+' + fmt(c), '#e6b23c', 20);
+  addFloater(ex, ey - 50, '+' + fmt(c) + ' koin', '#e6b23c', 26);
+  burst(ex, ey - 20, '#f2c94c', 10, 240);
   burst(ex, ey, enemy.boss ? '#e74c3c' : '#c0392b', enemy.boss ? 26 : 14, 260);
   blip(520, 0.14, 'triangle', 0.09);
   shake(enemy.boss ? 0.7 : 0.35);
@@ -97,16 +98,16 @@ function killEnemy() {
 function dealDamage(dmg, crit, silent) {
   enemy.hp -= dmg; enemy.hurt = 0.15;
   var ex = exX() + (Math.random() - 0.5) * 40, ey = groundY() - 120 + (Math.random() - 0.5) * 40;
-  addFloater(ex, ey, (crit ? '' : '') + fmt(dmg), crit ? '#e6b23c' : '#e9e2cf', crit ? 24 : 16);
+  addFloater(ex, ey, fmt(dmg), crit ? '#e8890c' : '#ffffff', crit ? 34 : 22);
   burst(ex, ey, crit ? '#e6b23c' : '#e9e2cf', crit ? 10 : 5, 160);
   if (!silent) { blip(crit ? 320 : 160, crit ? 0.09 : 0.05, 'square', crit ? 0.07 : 0.045); }
   shake(crit ? 0.45 : 0.15);
   if (crit) hitstop(0.05);
   if (enemy.hp <= 0) killEnemy();
 }
-function exX() { return W * 0.72; }
+function exX() { return W * 0.62; }
 function groundY() { return H * 0.74; }
-function pxX() { return W * 0.28; }
+function pxX() { return W * 0.20; }
 
 /* ---------- aksi ---------- */
 function attack() {
@@ -136,7 +137,7 @@ function tryParry() {
   S.combo++; S.parries++;
   var bonus = enemy.maxHp * 0.15 * coinMult();
   S.coins += bonus;
-  addFloater(exX(), groundY() - 200, 'PARRY!', '#e6b23c', 30);
+  addFloater(exX(), groundY() - 200, 'PARRY!', '#e6b23c', 38);
   addFloater(exX(), groundY() - 160, '+' + fmt(bonus), '#e6b23c', 16);
   burst(exX(), groundY() - 110, '#e6b23c', 18, 300);
   hitstop(0.09); shake(0.7);
@@ -221,8 +222,11 @@ function update(dt) {
 }
 
 /* ---------- render ---------- */
-var stars = [];
-(function () { for (var i = 0; i < 26; i++) stars.push({ x: Math.random(), y: Math.random() * 0.5, s: Math.random() * 1.5 + 0.5 }); })();
+var mountains = [], clouds = [];
+(function () {
+  for (var i = 0; i < 7; i++) mountains.push({ x: i * 0.16 - 0.05 + Math.random() * 0.06, h: 0.10 + Math.random() * 0.09, w: 0.14 + Math.random() * 0.08, far: i % 2 === 0 });
+  for (var j = 0; j < 4; j++) clouds.push({ x: 0.05 + Math.random() * 0.85, y: 0.05 + Math.random() * 0.28, s: 20 + Math.random() * 26 });
+})();
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
@@ -237,6 +241,7 @@ function drawWarrior(x, y, s, flip, cols, pose) {
   cx.fillStyle = hurt > 0 ? '#ffffff' : cols.skin;
   cx.beginPath(); cx.arc(0, -74, 11, 0, Math.PI * 2); cx.fill();
   cx.fillStyle = cols.helm; cx.fillRect(-12, -88, 24, 10);
+  if (cols.horns) { cx.fillStyle = cols.horns; cx.beginPath(); cx.moveTo(-12, -84); cx.lineTo(-20, -97); cx.lineTo(-5, -86); cx.closePath(); cx.fill(); cx.beginPath(); cx.moveTo(12, -84); cx.lineTo(20, -97); cx.lineTo(5, -86); cx.closePath(); cx.fill(); }
   cx.fillStyle = '#0e1a17'; cx.fillRect(flip ? 4 : -9, -76, 5, 3);
   /* pedang: bahu (0,-58), sudut dari swing/raise */
   var ang = -0.6 - sw * 1.8 - raise * 1.6;
@@ -250,54 +255,56 @@ function render() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   var sx = 0, sy = 0;
   if (trauma > 0) { var t2 = trauma * trauma; sx = (Math.random() * 2 - 1) * 14 * t2; sy = (Math.random() * 2 - 1) * 10 * t2; }
-  /* langit 3 band flat */
-  cx.fillStyle = '#0e1a17'; cx.fillRect(0, 0, W, H);
-  cx.fillStyle = '#13231f'; cx.fillRect(0, H * 0.28, W, H * 0.2);
-  cx.fillStyle = '#182c26'; cx.fillRect(0, H * 0.48, W, H * 0.26);
-  cx.fillStyle = '#1f3a30'; cx.fillRect(0, groundY(), W, H - groundY());
+  /* langit siang + lembah, band flat gaya tap titans */
+  cx.fillStyle = '#d8ecef'; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = '#c3e2e8'; cx.fillRect(0, H * 0.22, W, H * 0.18);
+  cx.fillStyle = '#b0d6df'; cx.fillRect(0, H * 0.40, W, H * 0.20);
+  cx.fillStyle = '#f7d774'; cx.beginPath(); cx.arc(W * 0.84, H * 0.13, 26, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,.85)';
+  for (var ci = 0; ci < clouds.length; ci++) { var cl = clouds[ci]; cx.beginPath(); cx.arc(cl.x * W, cl.y * H, cl.s * 0.6, 0, Math.PI * 2); cx.arc(cl.x * W + cl.s * 0.7, cl.y * H + 4, cl.s * 0.45, 0, Math.PI * 2); cx.arc(cl.x * W - cl.s * 0.6, cl.y * H + 5, cl.s * 0.4, 0, Math.PI * 2); cx.fill(); }
+  for (var mi = 0; mi < mountains.length; mi++) { var m = mountains[mi]; cx.fillStyle = m.far ? '#9dc2ab' : '#7dab8f'; cx.beginPath(); cx.moveTo((m.x - m.w) * W, groundY()); cx.lineTo(m.x * W, groundY() - m.h * H); cx.lineTo((m.x + m.w) * W, groundY()); cx.closePath(); cx.fill(); }
+  cx.fillStyle = '#5d9a4e'; cx.fillRect(0, groundY(), W, H - groundY());
+  cx.fillStyle = '#4c8540'; cx.fillRect(0, groundY() + 26, W, H - groundY() - 26);
   cx.save(); cx.translate(sx, sy);
-  cx.fillStyle = 'rgba(233,226,207,.25)';
-  for (var i = 0; i < stars.length; i++) { var st = stars[i]; cx.fillRect(st.x * W, st.y * H, st.s, st.s); }
-  /* garis tanah */
   cx.fillStyle = '#e6b23c'; cx.fillRect(0, groundY() - 3, W, 3);
 
   var gy = groundY();
   /* player */
   var pl = pxX(), el = exX();
   var plunge = Math.sin(Math.min(pSwing, 1) * Math.PI) * 26;
-  drawWarrior(pl + plunge, gy, 1.15, false, { body: '#e6b23c', dark: '#8a6a24', accent: '#e9e2cf', skin: '#d9b38c', helm: '#b98a2e' }, { swing: pSwing, hurt: 0 });
+  drawWarrior(pl + plunge, gy, 0.95, false, { body: '#e6b23c', dark: '#8a6a24', accent: '#e9e2cf', skin: '#d9b38c', helm: '#b98a2e' }, { swing: pSwing, hurt: 0 });
   /* enemy */
   var raise = enemy && enemy.phase === 'windup' ? Math.min(1, enemy.t / enemy.windup) : 0;
   var eslunge = enemy && enemy.phase === 'strike' ? Math.sin(Math.min(enemy.t / 0.35, 1) * Math.PI) * -34 : 0;
   if (enemy) {
-    var esc = enemy.boss ? 1.45 : 1;
+    var esc = enemy.boss ? 2.6 : 1.9;
     var stunned = enemy.stunned > 0;
     cx.save();
     if (stunned) { cx.translate(el, gy); cx.rotate(Math.sin(enemy.stunned * 22) * 0.08); cx.translate(-el, -gy); }
-    drawWarrior(el + eslunge, gy, esc, true, { body: enemy.boss ? '#8e2b20' : '#c0392b', dark: '#5e1d16', accent: '#e9e2cf', skin: '#d9b38c', helm: enemy.boss ? '#6b2018' : '#8e2b20' }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
+    drawWarrior(el + eslunge, gy, esc, true, { body: enemy.boss ? '#a02c20' : '#c0392b', dark: '#5e1d16', accent: '#e9e2cf', skin: '#c98f6d', helm: enemy.boss ? '#6b2018' : '#8e2b20', horns: '#f0e0c0' }, { raise: stunned ? 0 : raise, hurt: enemy.hurt > 0 ? 1 : 0 });
     cx.restore();
     /* ring telegraph */
     if (enemy.phase === 'windup') {
       var prog = Math.min(1, enemy.t / enemy.windup);
-      var r = 26 + (1 - prog) * 74;
+      var r = 40 + (1 - prog) * 120;
       var inWin = (enemy.windup - enemy.t) <= parryWin();
-      cx.beginPath(); cx.arc(el, gy - 90 * esc, r, 0, Math.PI * 2);
+      cx.beginPath(); cx.arc(el, gy - 110 * esc, r, 0, Math.PI * 2);
       cx.lineWidth = inWin ? 7 : 4;
       cx.strokeStyle = inWin ? '#e6b23c' : 'rgba(233,226,207,.55)';
       cx.stroke();
     }
     if (stunned) { addStars(el, gy - 150); }
-    /* hp bar musuh */
-    var bw = enemy.boss ? 180 : 120;
-    cx.fillStyle = 'rgba(0,0,0,.4)'; cx.fillRect(el - bw / 2, gy - 210 * esc, bw, 10);
-    cx.fillStyle = enemy.boss ? '#e74c3c' : '#c0392b'; cx.fillRect(el - bw / 2, gy - 210 * esc, bw * Math.max(0, enemy.hp / enemy.maxHp), 10);
-    if (enemy.boss) { cx.fillStyle = '#e9e2cf'; cx.font = '700 13px system-ui'; cx.textAlign = 'center'; cx.fillText('BOS', el, gy - 216 * esc); }
+    /* hp bar musuh: atas tengah, gaya tap titans */
+    var bw = Math.min(340, W * 0.7), byy = 96;
+    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(W / 2 - bw / 2 - 2, byy - 2, bw + 4, 16);
+    cx.fillStyle = '#e74c3c'; cx.fillRect(W / 2 - bw / 2, byy, bw * Math.max(0, enemy.hp / enemy.maxHp), 12);
+    cx.fillStyle = '#3a4a42'; cx.font = '700 12px system-ui'; cx.textAlign = 'center'; cx.fillText(enemy.boss ? 'BOS wave ' + S.wave : 'monster wave ' + S.wave, W / 2, byy + 28);
   }
   /* partikel + floater */
   for (i = 0; i < parts.length; i++) { var p = parts[i]; cx.globalAlpha = Math.max(0, Math.min(1, p.life * 3)); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.size, p.size); }
   cx.globalAlpha = 1;
   cx.textAlign = 'center';
-  for (i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px system-ui'; cx.fillText(f2.txt, f2.x, f2.y); }
+  for (i = 0; i < floaters.length; i++) { var f2 = floaters[i]; cx.globalAlpha = Math.max(0, Math.min(1, f2.life * 2)); cx.fillStyle = f2.col; cx.font = '800 ' + f2.size + 'px system-ui'; cx.lineWidth = 4; cx.strokeStyle = 'rgba(20,30,25,.7)'; cx.strokeText(f2.txt, f2.x, f2.y); cx.fillText(f2.txt, f2.x, f2.y); }
   cx.globalAlpha = 1;
   cx.restore();
 }
