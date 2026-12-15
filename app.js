@@ -287,8 +287,8 @@ var SPRITES = {};
 (function () {
   var defs = { hero: 'img/hero.png', monster: 'img/monster.png', orc: 'img/orc.png', shaman: 'img/shaman.png', golem: 'img/golem.png' };
   for (var k in defs) { var im = new Image(); im.src = defs[k]; SPRITES[k] = im; }
-var BGIMG = new Image(); BGIMG.src = 'img/bg.png';
 })();
+var BGIMG = new Image(); BGIMG.src = 'img/bg.png';
 function drawWarrior(x, y, s, flip, cols, pose) {
   cx.save(); cx.translate(x, y); cx.scale(flip ? -s : s, s);
   var sw = pose.swing || 0, raise = pose.raise || 0, hurt = pose.hurt || 0;
